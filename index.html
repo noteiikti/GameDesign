@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>My cat game</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/jpeg" href="imgs/favicon.jpg">
+</head>
+<body>
+    <div id="game-container">
+        
+        <!-- Екран завершення гри -->
+        <div id="game-over-screen" class="hidden">
+            <h1 id="game-over-title">Кінець Гри</h1>
+            <button id="restart-btn">Спробувати ще раз</button>
+        </div>
+
+        <!-- Вікно перегляду колоди / відбою -->
+        <div id="pile-modal" class="hidden">
+            <div id="pile-modal-content">
+                <div id="pile-modal-header">
+                    <h2 id="pile-modal-title">Колода</h2>
+                    <button id="close-pile-btn">✖</button>
+                </div>
+                <div id="pile-grid">
+                    <!-- Карти генеруватимуться тут -->
+                </div>
+            </div>
+        </div>
+
+        <button id="toggle-log-btn">📖 Історія</button>
+        <div id="log-panel" class="hidden">
+            <h3>Історія дій</h3>
+            <div id="battle-log"></div>
+        </div>
+
+        <div id="battlefield">
+            <!-- Гравець -->
+            <div id="player-container" class="entity-container">
+                <div class="entity-sprite" id="player-sprite">🛡️🐱</div>
+                <div class="block-indicator" id="player-block-container"><span id="player-block">0</span>🛡️</div>
+                <div class="hp-bar-container">
+                    <div class="hp-bar-fill" id="player-hp-fill" style="width: 100%;"></div>
+                    <span class="hp-text" id="player-hp">50/50</span>
+                </div>
+            </div>
+            
+            <!-- Вороги -->
+            <div id="enemies-container">
+                <div class="entity-container enemy-box" id="enemy-box">
+                    <div class="intent-indicator" id="enemy-intent">⚔️ 10</div>
+                    <div class="entity-sprite" id="enemy-sprite">👿</div>
+                    <div class="block-indicator" id="enemy-block-container"><span id="enemy-block">0</span>🛡️</div>
+                    <div class="hp-bar-container">
+                        <div class="hp-bar-fill" id="enemy-hp-fill" style="width: 100%;"></div>
+                        <span class="hp-text" id="enemy-hp">100/100</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Нижній UI -->
+        <div id="ui-bottom">
+            <div id="energy-orb">
+                <span id="player-energy">4/4</span>
+            </div>
+            
+            <!-- Додано title, щоб було зрозуміло при наведенні -->
+            <div id="draw-pile" class="pile" title="Переглянути колоду">
+                📚 <span id="draw-count">0</span>
+            </div>
+
+            <div id="hand-container">
+                <!-- Карти -->
+            </div>
+
+            <div id="discard-pile" class="pile" title="Переглянути відбій">
+                🗑️ <span id="discard-count">0</span>
+            </div>
+
+            <div id="end-turn-container">
+                <button id="end-turn-btn">Завершити хід</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="js/Entity.js"></script>
+    <script src="js/Card.js"></script>
+    <script src="js/DeckManager.js"></script>
+    <script src="js/UIManager.js"></script>
+    <script src="js/GameManager.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

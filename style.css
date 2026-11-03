@@ -1,0 +1,374 @@
+body {
+    background-color: #111115;
+    color: #e0e0e0;
+    font-family: sans-serif;
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+#game-container {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    
+    /* Оновлений шлях до папки imgs */
+    background-image: linear-gradient(rgba(17, 17, 24, 0.4), rgba(17, 17, 24, 0.8)), url('imgs/bg.jpg');
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+}
+
+/* --- АРЕНА --- */
+#battlefield {
+    flex-grow: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end; /* Персонажі "стоять" на підлозі */
+    padding: 0 15vw 500px 15vw;
+}
+
+#enemies-container {
+    display: flex;
+    gap: 5vw;
+}
+
+.entity-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.entity-sprite {
+    font-size: 80px;
+    margin-bottom: 10px;
+    text-shadow: 0 5px 15px rgba(0,0,0,0.8);
+}
+
+.hp-bar-container {
+    width: 150px;
+    height: 20px;
+    background: #333;
+    border: 2px solid #111;
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+}
+
+.hp-bar-fill {
+    height: 100%;
+    background: #cc2222;
+    transition: width 0.3s;
+}
+
+.hp-text {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    text-align: center;
+    font-size: 14px;
+    font-weight: bold;
+    line-height: 20px;
+    text-shadow: 1px 1px 2px #000;
+}
+
+.block-indicator {
+    position: absolute;
+    bottom: 25px;
+    right: -20px;
+    background: #4477aa;
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-weight: bold;
+    border: 2px solid #fff;
+}
+
+.intent-indicator {
+    position: absolute;
+    top: -40px;
+    font-size: 20px;
+    font-weight: bold;
+    background: rgba(0,0,0,0.6);
+    padding: 5px 10px;
+    border-radius: 10px;
+}
+
+/* --- НИЖНІЙ UI --- */
+#ui-bottom {
+    height: 250px;
+    position: absolute;
+    bottom: 0;
+    width: 100vw;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding-bottom: 20px;
+    pointer-events: none; /* Щоб кліки проходили крізь порожні зони */
+}
+
+#energy-orb {
+    position: absolute;
+    left: 5vw;
+    bottom: 40px;
+    width: 100px;
+    height: 100px;
+    background: radial-gradient(circle, #55aaff 0%, #1155aa 80%, #002244 100%);
+    border: 4px solid #fff;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 36px;
+    font-weight: bold;
+    box-shadow: 0 0 20px #55aaff;
+    pointer-events: auto;
+}
+
+.pile {
+    position: absolute;
+    bottom: 20px;
+    font-size: 30px;
+    pointer-events: auto;
+}
+#draw-pile { left: 15vw; }
+#discard-pile { right: 15vw; }
+
+#hand-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    height: 220px;
+    pointer-events: auto;
+}
+
+/* --- КАРТИ --- */
+.card {
+    background: #3a3a4a;
+    border: 2px solid #5a5a6a;
+    border-radius: 10px;
+    width: 150px;
+    height: 200px;
+    padding: 10px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.2s, z-index 0s, margin-bottom 0.2s;
+    margin-left: -40px; /* Перекриття карт */
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -5px 5px 15px rgba(0,0,0,0.5);
+}
+
+.card:first-child { margin-left: 0; }
+
+.card:hover {
+    transform: translateY(-30px) scale(1.1);
+    z-index: 100 !important; /* Виведення карти на передній план */
+    border-color: #ffaa00;
+}
+
+.card.disabled {
+    opacity: 0.5;
+    filter: grayscale(100%);
+}
+
+.card-cost {
+    position: absolute;
+    top: -15px;
+    left: -15px;
+    background: #55aaff;
+    color: #fff;
+    border-radius: 50%;
+    width: 35px;
+    height: 35px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    font-size: 20px;
+    border: 2px solid #111;
+}
+
+.card-title {
+    font-weight: bold;
+    text-align: center;
+    font-size: 14px;
+    margin-top: 15px;
+    border-bottom: 1px solid #555;
+    padding-bottom: 5px;
+}
+
+.card-desc {
+    font-size: 12px;
+    text-align: center;
+    color: #ccc;
+    margin-top: 10px;
+}
+
+#end-turn-container {
+    position: absolute;
+    right: 5vw;
+    bottom: 50px;
+    pointer-events: auto;
+}
+
+#end-turn-btn {
+    padding: 20px 40px;
+    background: #882222;
+    color: white;
+    border: 2px solid #ffaaaa;
+    border-radius: 8px;
+    font-size: 20px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+}
+
+#end-turn-btn:hover { background: #aa3333; }
+
+/* --- ІСТОРІЯ ТА GAME OVER --- */
+#toggle-log-btn {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    padding: 10px 20px;
+    background: #333344;
+    color: white;
+    border: 2px solid #555566;
+    border-radius: 8px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+#log-panel {
+    position: absolute;
+    top: 70px;
+    left: 20px;
+    width: 300px;
+    height: 40vh;
+    background: rgba(17, 17, 24, 0.95);
+    border: 2px solid #555566;
+    border-radius: 12px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+#log-panel.hidden { display: none; }
+#battle-log { flex-grow: 1; overflow-y: auto; color: #ccc; }
+
+#game-over-screen {
+    position: absolute;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+#game-over-screen.hidden { display: none; }
+#game-over-title { font-size: 60px; margin-bottom: 40px; }
+#restart-btn { padding: 20px 50px; font-size: 24px; background: #fa0; border: none; border-radius: 10px; cursor: pointer; }
+
+/* Додайте до стилів .pile, щоб показати, що на них можна клікати */
+.pile {
+    position: absolute;
+    bottom: 20px;
+    font-size: 30px;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+.pile:hover {
+    transform: scale(1.2);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+/* =========================================
+   Анімація добору карт
+========================================= */
+@keyframes drawCardAnim {
+    0% { transform: translate(-30vw, 100px) scale(0.2) rotate(-20deg); opacity: 0; }
+    100% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+}
+
+.anim-draw {
+    animation: drawCardAnim 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    opacity: 0; /* Прихована до початку анімації */
+}
+
+@keyframes discardCardAnim {
+    0% { transform: scale(1) translateY(-30px); opacity: 1; }
+    100% { 
+        /* Карта летить вправо і вниз, зменшуючись і обертаючись */
+        transform: translate(30vw, 150px) scale(0.2) rotate(45deg); 
+        opacity: 0; 
+    }
+}
+
+.anim-discard {
+    animation: discardCardAnim 0.3s ease-in forwards !important;
+    z-index: 200 !important;
+}
+
+/* =========================================
+   Вікно перегляду колод (Модалка)
+========================================= */
+#pile-modal {
+    position: absolute;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.85);
+    z-index: 200;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+#pile-modal.hidden { display: none; }
+
+#pile-modal-content {
+    width: 80vw;
+    height: 80vh;
+    background: #2a2a35;
+    border: 3px solid #5a5a6a;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-sizing: border-box;
+}
+#pile-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #5a5a6a;
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+}
+#pile-modal-header h2 { margin: 0; }
+#close-pile-btn {
+    background: #aa3333; color: white; border: none;
+    padding: 10px 20px; font-size: 20px; border-radius: 5px; cursor: pointer;
+}
+#close-pile-btn:hover { background: #cc4444; }
+
+#pile-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    overflow-y: auto;
+    justify-content: center;
+    align-content: flex-start;
+    flex-grow: 1;
+}
+#pile-grid .card {
+    margin: 0; /* Прибираємо перекриття карт у сітці */
+    pointer-events: none; /* Карти в перегляді неклікабельні */
+}
