@@ -1,10 +1,7 @@
-/**
- * Головний контролер ігрового процесу.
- */
 class GameManager {
-    constructor(player, enemy, deckManager, ui) {
+    constructor(player, enemies, deckManager, ui) {
         this.player = player;
-        this.enemy = enemy;
+        this.enemies = enemies;
         this.deckManager = deckManager;
         this.ui = ui; 
         this.turn = 1;
@@ -21,35 +18,57 @@ class GameManager {
         this.ui.log(`\n--- ХІД ${this.turn}: ГРАВЕЦЬ ---`);
         this.player.startTurn();
         
-        this.deckManager.drawCards(5 , () => {
+        this.deckManager.drawCards(5, () => {
             this.ui.log("🔄 Колода порожня! Відбій перетасовано.");
         }); 
         
-        this.enemy.generateIntent();
+        this.enemies.forEach(enemy => {
+            if (!enemy.isDead()) enemy.generateIntent();
+        });
+        
         this.updateUI(true); 
     }
 
-    playCard(index) {
+    playCard(cardIndex, targetEnemyIndex = null) {
         if (!this.isPlayerTurn) return;
-
-        const card = this.deckManager.hand[index];
-        
-        // Перевіряємо енергію ДО виконання будь-якої логіки чи анімацій
-        if (!this.player.canPlayCard(card.cost)) {
-            this.ui.log(`Недостатньо енергії для "${card.name}"!`);
+        if (targetEnemyIndex === -2) {
+            this.updateUI(false); 
             return;
         }
 
-        // Застосовуємо логіку (шкода, броня) і прибираємо карту з масиву
-        const result = this.deckManager.playCardFromHand(index, this.player, this.enemy);
-        this.ui.log(result.message); 
+        const card = this.deckManager.hand[cardIndex];
         
-        // Одразу оновлюємо HP, броню та лічильники колод на екрані
-        this.ui.updateStats(this.player, this.enemy, this.deckManager); 
+        if (!this.player.canPlayCard(card.cost)) {
+            this.ui.log(`Недостатньо енергії для "${card.name}"!`);
+            this.updateUI(false);
+            return;
+        }
 
-        // Запускаємо анімацію візуальної карти, і ТІЛЬКИ ПОТІМ стираємо її з екрана
-        this.ui.animateDiscard([index], () => {
-            this.ui.renderHand(this.deckManager.hand, this.player.currentEnergy, (i) => this.playCard(i), false);
+        let target = null;
+        if (card.needsTarget) {
+            if (targetEnemyIndex === null || targetEnemyIndex < 0 || this.enemies[targetEnemyIndex].isDead()) {
+                this.ui.log(`Карта "${card.name}" потребує цілі! Виберіть ворога.`);
+                this.updateUI(false);
+                return;
+            }
+            target = this.enemies[targetEnemyIndex];
+        }
+
+        // Застосування логіки карти
+        const result = this.deckManager.playCardFromHand(cardIndex, this.player, target);
+        this.ui.log(result.message); 
+
+        // ВИКЛИК ВІЗУАЛЬНИХ АНІМАЦІЙ
+        if (card.type === 'attack') {
+            this.ui.playEntityAnimation(targetEnemyIndex, 'damage');
+        } else if (card.type === 'skill') {
+            this.ui.playEntityAnimation('player', 'buff');
+        }
+
+        this.ui.updateStats(this.player, this.enemies, this.deckManager); 
+
+        this.ui.animateDiscard([cardIndex], () => {
+            this.ui.renderHand(this.deckManager.hand, this.player.currentEnergy, (i, t) => this.playCard(i, t), false);
             this.checkGameOver();
         });
     }
@@ -59,39 +78,47 @@ class GameManager {
         this.isPlayerTurn = false;
         this.ui.log("Гравець завершує хід...");
         
-        // Запам'ятовуємо індекси всіх карт, які зараз в руці, для анімації
         const allIndices = this.deckManager.hand.map((_, i) => i);
-        
-        // Логічно скидаємо карти у відбій і оновлюємо цифри
         this.deckManager.discardHand(); 
-        this.ui.updateStats(this.player, this.enemy, this.deckManager); 
+        this.ui.updateStats(this.player, this.enemies, this.deckManager); 
 
-        // Анімуємо скидання всієї руки "віялом"
         this.ui.animateDiscard(allIndices, () => {
-            this.ui.renderHand(this.deckManager.hand, this.player.currentEnergy, (i) => this.playCard(i), false);
-            setTimeout(() => this.startEnemyTurn(), 300); // Ворог ходить одразу після того, як карти зникли
+            this.ui.renderHand(this.deckManager.hand, this.player.currentEnergy, (i, t) => this.playCard(i, t), false);
+            setTimeout(() => this.startEnemyTurn(), 300); 
         });
     }
 
-    startEnemyTurn() {
-        this.ui.log(`\n--- ХІД ${this.turn}: ВОРОГ ---`);
-        this.enemy.startTurn();
+    async startEnemyTurn() {
+        this.ui.log(`\n--- ХІД ${this.turn}: ВОРОГИ ---`);
         
-        if (!this.enemy.isDead()) {
-            this.enemy.executeIntent(this.player, this.ui);
+        for (let enemy of this.enemies) {
+            if (!enemy.isDead()) {
+                enemy.startTurn();
+                
+                // Якщо ворог б'є — трусимо гравця
+                if (enemy.intent && enemy.intent.type === 'attack') {
+                    this.ui.playEntityAnimation('player', 'damage');
+                } else if (enemy.intent && enemy.intent.type === 'defend') {
+                    this.ui.playEntityAnimation(this.enemies.indexOf(enemy), 'buff');
+                }
+
+                enemy.executeIntent(this.player, this.ui);
+                this.updateUI(false);
+                
+                await new Promise(r => setTimeout(r, 600)); // Затримка між ходами різних ворогів
+            }
         }
 
-        this.updateUI(false);
-        const isGameOver = this.checkGameOver();
-
-        if (!isGameOver) {
+        if (!this.checkGameOver()) {
             this.turn++;
-            setTimeout(() => this.startPlayerTurn(), 1000); 
+            setTimeout(() => this.startPlayerTurn(), 500); 
         }
     }
 
     checkGameOver() {
-        if (this.enemy.isDead()) {
+        const allEnemiesDead = this.enemies.every(e => e.isDead());
+        
+        if (allEnemiesDead) {
             this.isPlayerTurn = false;
             this.ui.showGameOver("🏆 ПЕРЕМОГА!");
             return true;
@@ -104,7 +131,7 @@ class GameManager {
     }
 
     updateUI(animateDraw = false) {
-        this.ui.updateStats(this.player, this.enemy, this.deckManager);
-        this.ui.renderHand(this.deckManager.hand, this.player.currentEnergy, (index) => this.playCard(index), animateDraw);
+        this.ui.updateStats(this.player, this.enemies, this.deckManager);
+        this.ui.renderHand(this.deckManager.hand, this.player.currentEnergy, (i, t) => this.playCard(i, t), animateDraw);
     }
 }
