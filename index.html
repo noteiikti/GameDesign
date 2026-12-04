@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="pl">
 <head>
     <meta charset="UTF-8">
     <title>Sir Mruczek: Dark Forest</title>
@@ -10,23 +10,23 @@
     <div id="game-container">
         
         <div id="game-over-screen" class="hidden">
-            <h1 id="game-over-title">Кінець Гри</h1>
-            <button id="restart-btn">Спробувати ще раз</button>
+            <h1 id="game-over-title">Koniec gry</h1>
+            <button id="restart-btn">Spróbuj ponownie</button>
         </div>
 
         <div id="pile-modal" class="hidden">
             <div id="pile-modal-content">
                 <div id="pile-modal-header">
-                    <h2 id="pile-modal-title">Колода</h2>
+                    <h2 id="pile-modal-title">Talia</h2>
                     <button id="close-pile-btn">✖</button>
                 </div>
                 <div id="pile-grid"></div>
             </div>
         </div>
 
-        <button id="toggle-log-btn">📖 Історія</button>
+        <button id="toggle-log-btn">📖 Historia</button>
         <div id="log-panel" class="hidden">
-            <h3>Історія дій</h3>
+            <h3>Historia akcji</h3>
             <div id="battle-log"></div>
         </div>
 
@@ -40,7 +40,7 @@
                 </div>
             </div>
             
-            <!-- JavaScript автоматично генеруватиме ворогів тут -->
+            <!-- JavaScript automatycznie wygeneruje tutaj wrogów -->
             <div id="enemies-container"></div>
         </div>
 
@@ -49,25 +49,26 @@
                 <span id="player-energy">4/4</span>
             </div>
             
-            <div id="draw-pile" class="pile" title="Переглянути колоду">
+            <div id="draw-pile" class="pile" title="Przejrzyj talię">
                 📚 <span id="draw-count">0</span>
             </div>
 
             <div id="hand-container"></div>
 
-            <div id="discard-pile" class="pile" title="Переглянути відбій">
+            <div id="discard-pile" class="pile" title="Przejrzyj karty odrzucone">
                 🗑️ <span id="discard-count">0</span>
             </div>
 
             <div id="end-turn-container">
-                <button id="end-turn-btn">Завершити хід</button>
+                <button id="end-turn-btn">Zakończ turę</button>
             </div>
         </div>
     </div>
 
+    <script src="js/DecisionTree.js"></script>
     <script src="js/Entity.js"></script>
     <script src="js/Card.js"></script>
-    <script src="js/CardLibrary.js"></script> <!-- НОВИЙ ФАЙЛ ТУТ -->
+    <script src="js/CardLibrary.js"></script>
     <script src="js/DeckManager.js"></script>
     <script src="js/UIManager.js"></script>
     <script src="js/GameManager.js"></script>

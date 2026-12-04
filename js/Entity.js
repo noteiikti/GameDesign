@@ -1,25 +1,25 @@
 /**
- * Звіт про завдану шкоду.
+ * Raport o zadanych obrażeniach.
  * @typedef {Object} DamageReport
- * @property {number} blocked - Кількість заблокованої шкоди.
- * @property {number} hpDamage - Кількість шкоди, що пройшла по здоров'ю.
+ * @property {number} blocked - Ilość zablokowanych obrażeń.
+ * @property {number} hpDamage - Ilość obrażeń, które przeszły na zdrowie.
  */
 
 /**
- * Намір ворога на наступний хід.
+ * Zamiar wroga na następną turę.
  * @typedef {Object} Intent
- * @property {string} type - Тип дії ('attack' або 'defend').
- * @property {number} value - Значення сили дії.
- * @property {string} text - Текст для відображення в інтерфейсі.
+ * @property {string} type - Typ akcji ('attack' lub 'defend').
+ * @property {number} value - Wartość siły akcji.
+ * @property {string} text - Tekst do wyświetlenia w interfejsie.
  */
 
 /**
- * Базовий клас для всіх істот у грі (гравець, вороги).
+ * Klasa bazowa dla wszystkich istot w grze (gracz, wrogowie).
  */
 class Entity {
     /**
-     * @param {string} name - Ім'я сутності.
-     * @param {number} maxHp - Максимальна кількість здоров'я.
+     * @param {string} name - Imię / nazwa istoty.
+     * @param {number} maxHp - Maksymalna ilość zdrowia.
      */
     constructor(name, maxHp) {
         /** @type {string} */
@@ -33,9 +33,9 @@ class Entity {
     }
 
     /**
-     * Завдає шкоди сутності з урахуванням броні.
-     * @param {number} amount - Об'єм вхідної шкоди.
-     * @returns {DamageReport} Детальний звіт про удар.
+     * Zadaje obrażenia istocie z uwzględnieniem pancerza.
+     * @param {number} amount - Ilość wchodzących obrażeń.
+     * @returns {DamageReport} Szczegółowy raport o ciosie.
      */
     takeDamage(amount) {
         let blocked = 0;
@@ -61,23 +61,23 @@ class Entity {
     }
 
     /**
-     * Додає броню сутності.
-     * @param {number} amount - Кількість броні.
+     * Dodaje pancerz istocie.
+     * @param {number} amount - Ilość pancerza.
      */
     addBlock(amount) {
         this.block += amount;
     }
 
     /**
-     * Підготовка сутності до нового ходу (скидання броні).
+     * Przygotowanie istoty do nowej tury (reset pancerza).
      */
     startTurn() {
         this.block = 0;
     }
 
     /**
-     * Перевіряє, чи жива сутність.
-     * @returns {boolean} True, якщо здоров'я 0 або менше.
+     * Sprawdza, czy istota nie żyje.
+     * @returns {boolean} True, jeśli zdrowie wynosi 0 lub mniej.
      */
     isDead() {
         return this.currentHp <= 0;
@@ -85,14 +85,14 @@ class Entity {
 }
 
 /**
- * Клас гравця (Кота-Лицаря).
+ * Klasa gracza (Kota-Rycerza).
  * @extends Entity
  */
 class Player extends Entity {
     /**
-     * @param {string} name - Ім'я гравця.
-     * @param {number} maxHp - Максимальне здоров'я.
-     * @param {number} maxEnergy - Максимальна енергія на хід.
+     * @param {string} name - Imię gracza.
+     * @param {number} maxHp - Maksymalne zdrowie.
+     * @param {number} maxEnergy - Maksymalna energia na turę.
      */
     constructor(name, maxHp, maxEnergy) {
         super(name, maxHp);
@@ -107,12 +107,12 @@ class Player extends Entity {
      */
     startTurn() {
         super.startTurn();
-        this.currentEnergy = this.maxEnergy; // Відновлення енергії
+        this.currentEnergy = this.maxEnergy; // Odnowienie energii
     }
 
     /**
-     * Перевіряє, чи вистачає енергії для розіграшу карти.
-     * @param {number} cost - Вартість карти.
+     * Sprawdza, czy wystarcza energii na zagranie karty.
+     * @param {number} cost - Koszt karty.
      * @returns {boolean}
      */
     canPlayCard(cost) {
@@ -120,8 +120,8 @@ class Player extends Entity {
     }
 
     /**
-     * Витрачає енергію гравця.
-     * @param {number} cost - Кількість витраченої енергії.
+     * Zużywa energię gracza.
+     * @param {number} cost - Ilość zużytej energii.
      */
     spendEnergy(cost) {
         this.currentEnergy -= cost;
@@ -129,51 +129,56 @@ class Player extends Entity {
 }
 
 /**
- * Клас ворога (Боса / Монстра).
+ * Klasa wroga (Bossa / Potwora) z obsługą drzewa decyzyjnego.
  * @extends Entity
  */
 class Enemy extends Entity {
     /**
-     * @param {string} name - Ім'я ворога.
-     * @param {number} maxHp - Максимальне здоров'я.
+     * @param {string} name - Nazwa wroga.
+     * @param {number} maxHp - Maksymalne zdrowie.
+     * @param {DecisionNode | ActionNode} [aiTree] - Drzewo decyzyjne dla SI.
      */
-    constructor(name, maxHp) {
+    constructor(name, maxHp, aiTree = createDefaultEnemyAI()) {
         super(name, maxHp);
-        /** @type {Intent | null} Поточний намір ворога */
+        /** @type {Intent | null} */
         this.intent = null;
+        /** @type {string | null} Typ akcji z poprzedniej tury */
+        this.lastIntentType = null;
+        /** @type {DecisionNode | ActionNode} */
+        this.aiTree = aiTree;
     }
 
     /**
-     * Генерує випадковий намір перед початком ходу гравця.
+     * Generuje zamiar za pomocą drzewa decyzyjnego.
+     * @param {Player} player - Obiekt gracza.
+     * @param {Enemy[]} allies - Wszyscy wrogowie na polu bitwy.
      */
-    generateIntent() {
-        const rand = Math.random();
-        
-        if (rand < 0.6) {
-            const damage = Math.floor(Math.random() * 6) + 8; // 8-13
-            this.intent = { type: 'attack', value: damage, text: `⚔️ ${damage}` };
-        } else {
-            const block = Math.floor(Math.random() * 5) + 5; // 5-9
-            this.intent = { type: 'defend', value: block, text: `🛡️ ${block}` };
-        }
+    generateIntent(player, allies = []) {
+        const context = {
+            enemy: this,
+            player: player,
+            allies: allies
+        };
+        this.intent = this.aiTree.evaluate(context);
     }
 
     /**
-     * Виконує згенерований намір у свій хід.
-     * @param {Player} target - Гравець, на якого спрямована дія.
-     * @param {UIManager} ui - Інтерфейс для виведення логів.
+     * Wykonuje wygenerowany zamiar w swojej turze.
+     * @param {Player} target - Gracz.
+     * @param {UIManager} ui - Interfejs do logowania zdarzeń.
      */
     executeIntent(target, ui) {
         if (!this.intent) return;
 
         if (this.intent.type === 'attack') {
             const report = target.takeDamage(this.intent.value);
-            ui.log(`${this.name} атакує! Шкода: ${report.hpDamage} | Блок: ${report.blocked}.`);
+            ui.log(`${this.name} atakuje! Obrażenia: ${report.hpDamage} | Blok: ${report.blocked}.`);
         } else if (this.intent.type === 'defend') {
             this.addBlock(this.intent.value);
-            ui.log(`${this.name} захищається. Отримано броні: ${this.intent.value}.`);
+            ui.log(`${this.name} broni się. Otrzymano pancerz: ${this.intent.value}.`);
         }
 
+        this.lastIntentType = this.intent.type;
         this.intent = null;
     }
 }

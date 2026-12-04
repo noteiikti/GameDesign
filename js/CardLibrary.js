@@ -1,32 +1,32 @@
 /**
- * Бібліотека усіх доступних карт у грі.
- * Кожен ключ повертає функцію, яка створює новий незалежний екземпляр карти.
+ * Biblioteka wszystkich dostępnych kart w grze.
+ * Każdy klucz zwraca funkcję tworzącą nową, niezależną instancję karty.
  */
 const CardLibrary = {
-    "strike": () => new Card("strike", "Удар мечем", "attack", 1, 6, "Завдає 6 шкоди.", true),
-    "heavy_strike": () => new Card("heavy", "Важкий розмах", "attack", 2, 14, "Завдає 14 шкоди.", true),
-    "quick_strike": () => new Card("quick", "Швидкий випад", "attack", 0, 4, "Завдає 4 шкоди. Безкоштовно.", true),
-    "defend": () => new Card("defend", "Підняти щит", "skill", 1, 5, "Дає 5 броні.", false),
-    "iron_will": () => new Card("iron", "Залізна воля", "skill", 2, 12, "Дає 12 броні.", false),
-    "heal": () => new Card("heal", "Валеріанка", "skill", 2, 0, "Відновлює 10 HP.", false, (caster) => {
+    "strike": () => new Card("strike", "Cios mieczem", "attack", 1, 6, "Zadaje 6 obrażeń.", true),
+    "heavy_strike": () => new Card("heavy", "Ciężki zamach", "attack", 2, 14, "Zadaje 14 obrażeń.", true),
+    "quick_strike": () => new Card("quick", "Szybki wypad", "attack", 0, 4, "Zadaje 4 obrażenia. Za darmo.", true),
+    "defend": () => new Card("defend", "Uniesienie tarczy", "skill", 1, 5, "Daje 5 pancerza.", false),
+    "iron_will": () => new Card("iron", "Żelazna wola", "skill", 2, 12, "Daje 12 pancerza.", false),
+    "heal": () => new Card("heal", "Waleriana", "skill", 2, 0, "Przywraca 10 HP.", false, (caster) => {
         const healAmount = 10;
         caster.currentHp = Math.min(caster.currentHp + healAmount, caster.maxHp);
-        return `Лікування на ${healAmount} HP.`;
+        return `Leczenie o ${healAmount} HP.`;
     })
 };
 
 /**
- * Генерує масив карт на основі переданої конфігурації.
- * @param {Object} config - Об'єкт у форматі { "ключ_карти": кількість }
- * @returns {Card[]} Готовий масив для колоди
+ * Generuje tablicę kart na podstawie przekazanej konfiguracji.
+ * @param {Object} config - Obiekt w formacie { "klucz_karty": ilość }
+ * @returns {Card[]} Gotowa tablica do talii
  */
 function generateDeck(config) {
     const deck = [];
-    let globalId = 1; // Унікальний ідентифікатор для кожної карти в колоді
+    let globalId = 1; // Unikalny identyfikator dla każdej karty w talii
     
     for (const [cardKey, count] of Object.entries(config)) {
         if (!CardLibrary[cardKey]) {
-            console.error(`Карту "${cardKey}" не знайдено в CardLibrary!`);
+            console.error(`Nie znaleziono karty "${cardKey}" w CardLibrary!`);
             continue;
         }
         

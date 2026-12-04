@@ -22,16 +22,16 @@ class DeckManager {
     }
 
     /**
-     * @param {number} amount - Кількість карт.
-     * @param {Function} onShuffleCallback - Функція, що викликається при перетасовуванні.
+     * @param {number} amount - Ilość kart.
+     * @param {Function} onShuffleCallback - Funkcja wywoływana podczas przetasowania.
      */
     drawCards(amount, onShuffleCallback = null) {
         for (let i = 0; i < amount; i++) {
-            // Якщо колода порожня — тасуємо відбій
+            // Jeśli talia jest pusta — przetasowujemy karty odrzucone
             if (this.drawPile.length === 0) {
-                if (this.discardPile.length === 0) break; // Більше немає карт взагалі
+                if (this.discardPile.length === 0) break; // Nie ma już więcej kart
                 
-                if (onShuffleCallback) onShuffleCallback(); // Сповіщаємо UI!
+                if (onShuffleCallback) onShuffleCallback(); // Powiadamiamy UI!
                 
                 this.drawPile = [...this.discardPile];
                 this.discardPile = [];
@@ -40,7 +40,7 @@ class DeckManager {
             this.hand.push(this.drawPile.pop());
         }
         
-        // АВТОМАТИЧНЕ СОРТУВАННЯ ПІСЛЯ ДОБОРУ
+        // AUTOMATYCZNE SORTOWANIE PO DOBRANIU
         this.sortHand();
     }
 
@@ -60,7 +60,7 @@ class DeckManager {
 
     playCardFromHand(index, caster, target) {
         const card = this.hand[index];
-        if (!card) return { success: false, message: "Карту не знайдено." };
+        if (!card) return { success: false, message: "Nie znaleziono karty." };
 
         const result = card.play(caster, target);
         

@@ -6,7 +6,7 @@ class Card {
      * @param {number} cost 
      * @param {number} value 
      * @param {string} description 
-     * @param {boolean} needsTarget - Чи потребує карта конкретної цілі (ворога)
+     * @param {boolean} needsTarget - Czy karta wymaga konkretnego celu (wroga)
      * @param {Function|null} customEffect 
      */
     constructor(id, name, type, cost, value, description, needsTarget = false, customEffect = null) {
@@ -22,7 +22,7 @@ class Card {
 
     play(caster, target) {
         if (!caster.canPlayCard(this.cost)) {
-            return { success: false, message: "Недостатньо енергії!" };
+            return { success: false, message: "Za mało energii!" };
         }
         caster.spendEnergy(this.cost);
         
@@ -30,13 +30,13 @@ class Card {
 
         if (this.type === 'attack' && this.value > 0 && target) {
             const damageReport = target.takeDamage(this.value);
-            actionMessage = `${caster.name} використовує "${this.name}" на ${target.name}. Шкода: ${damageReport.hpDamage}.`;
+            actionMessage = `${caster.name} używa "${this.name}" na ${target.name}. Obrażenia: ${damageReport.hpDamage}.`;
         } 
         else if (this.type === 'skill' && this.value > 0) {
             caster.addBlock(this.value);
-            actionMessage = `${caster.name} використовує "${this.name}". Отримано броні: ${this.value}.`;
+            actionMessage = `${caster.name} używa "${this.name}". Otrzymano pancerz: ${this.value}.`;
         } else {
-            actionMessage = `${caster.name} використовує "${this.name}".`;
+            actionMessage = `${caster.name} używa "${this.name}".`;
         }
 
         if (this.customEffect) {

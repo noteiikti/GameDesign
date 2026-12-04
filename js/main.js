@@ -1,21 +1,21 @@
-const hero = new Player("Кіт-Лицар", 50, 4);
+const hero = new Player("Kot-Rycerz", 50, 4);
 
 const enemies = [
-    new Enemy("Пекельний Пилосос", 50),
-    new Enemy("Проклятий Віник", 35)
+    new Enemy("Piekielny Odkurzacz", 50),
+    new Enemy("Przeklęta Miotła", 35)
 ];
 
-// Конфігурація стартової колоди гравця
+// Konfiguracja startowej talii gracza
 const deckConfig = {
-    "strike": 5,        // 5 звичайних атак
-    "defend": 5,        // 5 звичайних блоків
-    "heavy_strike": 2,  // 2 важкі атаки
-    "quick_strike": 1,  // 1 швидкі атаки
-    "iron_will": 1,      // 1 залізна воля
-    "heal": 1           // 1 карта лікування
+    "strike": 5,        // 5 zwykłych ataków
+    "defend": 5,        // 5 zwykłych bloków
+    "heavy_strike": 2,  // 2 ciężkie ataki
+    "quick_strike": 1,  // 1 szybki atak
+    "iron_will": 1,      // 1 żelazna wola
+    "heal": 1           // 1 karta leczenia
 };
 
-// Збираємо колоду за допомогою нашого нового генератора
+// Składamy talię za pomocą naszego generatora
 const startingCards = generateDeck(deckConfig);
 
 const deckManager = new DeckManager();
@@ -31,10 +31,10 @@ document.getElementById('restart-btn').addEventListener('click', () => {
     location.reload(); 
 });
 document.getElementById('draw-pile').addEventListener('click', () => {
-    ui.renderPileModal('Залишок у колоді', deckManager.drawPile);
+    ui.renderPileModal('Pozostałe w talii', deckManager.drawPile);
 });
 document.getElementById('discard-pile').addEventListener('click', () => {
-    ui.renderPileModal('Відбій', deckManager.discardPile);
+    ui.renderPileModal('Karty odrzucone', deckManager.discardPile);
 });
 
 game.startGame();

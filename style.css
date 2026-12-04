@@ -16,19 +16,19 @@ body {
     flex-direction: column;
     position: relative;
     
-    /* Оновлений шлях до папки imgs */
+    /* Zaktualizowana ścieżka do folderu imgs */
     background-image: linear-gradient(rgba(17, 17, 24, 0.4), rgba(17, 17, 24, 0.8)), url('imgs/bg.jpg');
     background-size: cover;
     background-position: center bottom;
     background-repeat: no-repeat;
 }
 
-/* --- АРЕНА --- */
+/* --- ARENA --- */
 #battlefield {
     flex-grow: 1;
     display: flex;
     justify-content: space-between;
-    align-items: flex-end; /* Персонажі "стоять" на підлозі */
+    align-items: flex-end; /* Postacie "stoją" na podłodze */
     padding: 0 15vw 500px 15vw;
 }
 
@@ -99,7 +99,7 @@ body {
     border-radius: 10px;
 }
 
-/* --- НИЖНІЙ UI --- */
+/* --- DOLNE UI --- */
 #ui-bottom {
     height: 250px;
     position: absolute;
@@ -109,7 +109,7 @@ body {
     justify-content: center;
     align-items: flex-end;
     padding-bottom: 20px;
-    pointer-events: none; /* Щоб кліки проходили крізь порожні зони */
+    pointer-events: none; /* Aby kliknięcia przechodziły przez puste obszary */
 }
 
 #energy-orb {
@@ -147,7 +147,7 @@ body {
     pointer-events: auto;
 }
 
-/* --- КАРТИ --- */
+/* --- KARTY --- */
 .card {
     background: #3a3a4a;
     border: 2px solid #5a5a6a;
@@ -158,7 +158,7 @@ body {
     cursor: pointer;
     position: relative;
     transition: transform 0.2s, z-index 0s, margin-bottom 0.2s;
-    margin-left: -40px; /* Перекриття карт */
+    margin-left: -40px; /* Nakładanie się kart */
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
@@ -169,7 +169,7 @@ body {
 
 .card:hover {
     transform: translateY(-30px) scale(1.1);
-    z-index: 100 !important; /* Виведення карти на передній план */
+    z-index: 100 !important; /* Wysunięcie karty na pierwszy plan */
     border-color: #ffaa00;
 }
 
@@ -232,7 +232,7 @@ body {
 
 #end-turn-btn:hover { background: #aa3333; }
 
-/* --- ІСТОРІЯ ТА GAME OVER --- */
+/* --- HISTORIA I GAME OVER --- */
 #toggle-log-btn {
     position: absolute;
     top: 20px;
@@ -278,7 +278,7 @@ body {
 #game-over-title { font-size: 60px; margin-bottom: 40px; }
 #restart-btn { padding: 20px 50px; font-size: 24px; background: #fa0; border: none; border-radius: 10px; cursor: pointer; }
 
-/* Додайте до стилів .pile, щоб показати, що на них можна клікати */
+/* Dodatkowe style .pile pokazujące, że można w nie klikać */
 .pile {
     position: absolute;
     bottom: 20px;
@@ -293,7 +293,7 @@ body {
 }
 
 /* =========================================
-   Анімація добору карт
+   Animacja dobierania kart
 ========================================= */
 @keyframes drawCardAnim {
     0% { transform: translate(-30vw, 100px) scale(0.2) rotate(-20deg); opacity: 0; }
@@ -302,13 +302,13 @@ body {
 
 .anim-draw {
     animation: drawCardAnim 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    opacity: 0; /* Прихована до початку анімації */
+    opacity: 0; /* Ukryta przed rozpoczęciem animacji */
 }
 
 @keyframes discardCardAnim {
     0% { transform: scale(1) translateY(-30px); opacity: 1; }
     100% { 
-        /* Карта летить вправо і вниз, зменшуючись і обертаючись */
+        /* Karta leci w prawo i w dół, zmniejszając się i obracając */
         transform: translate(30vw, 150px) scale(0.2) rotate(45deg); 
         opacity: 0; 
     }
@@ -320,7 +320,7 @@ body {
 }
 
 /* =========================================
-   Вікно перегляду колод (Модалка)
+   Okno podglądu talii (Modal)
 ========================================= */
 #pile-modal {
     position: absolute;
@@ -369,11 +369,11 @@ body {
     flex-grow: 1;
 }
 #pile-grid .card {
-    margin: 0; /* Прибираємо перекриття карт у сітці */
-    pointer-events: none; /* Карти в перегляді неклікабельні */
+    margin: 0; /* Usuwamy nakładanie się kart w siatce */
+    pointer-events: none; /* Karty w podglądzie są nieklikalne */
 }
 
-/* Підсвітка ворога, якщо на нього наведено карту атаки */
+/* Podświetlenie wroga po najechaniu na niego kartą ataku */
 .enemy-box.targeted {
     transform: scale(1.1);
     filter: drop-shadow(0 0 15px #ff2222);
@@ -381,13 +381,13 @@ body {
     border-radius: 10px;
 }
 
-/* Вимикаємо стандартне виділення тексту під час перетягування */
+/* Wyłączamy standardowe zaznaczanie tekstu podczas przeciągania */
 body {
     user-select: none;
 }
 
 /* =========================================
-   Механіка вибору (Клік-клік)
+   Mechanika wyboru (Klik-klik)
 ========================================= */
 .card.selected {
     transform: translateY(-40px) scale(1.15) !important;
@@ -409,7 +409,7 @@ body {
 }
 
 /* =========================================
-   Анімації застосування (Удар / Блок)
+   Animacje użycia (Cios / Blok)
 ========================================= */
 @keyframes shake {
     0%, 100% { transform: translateX(0); filter: brightness(1) drop-shadow(0 0 0 red); }

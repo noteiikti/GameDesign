@@ -21,19 +21,19 @@ class UIManager {
         this.pileTitle = document.getElementById('pile-modal-title');
         this.pileGrid = document.getElementById('pile-grid');
 
-        // Стан для клік-механіки
+        // Stan dla mechaniki kliknięć
         this.selectedCardIndex = null;
         this.selectedCardNeedsTarget = false;
         this.playCardCallback = null;
 
-        // Клік по гравцю (для застосування бафів/броні)
+        // Kliknięcie w gracza (aby użyć wzmocnień / pancerza)
         this.playerContainer.addEventListener('click', () => {
             if (this.selectedCardIndex !== null && !this.selectedCardNeedsTarget) {
                 this.triggerPlayCard(this.selectedCardIndex, null);
             }
         });
 
-        // Клік по фону для скидання виділення
+        // Kliknięcie w tło w celu odznaczenia karty
         this.battlefield.addEventListener('click', (e) => {
             if (e.target === this.battlefield) {
                 this.deselectCard();
@@ -50,7 +50,7 @@ class UIManager {
 
     triggerPlayCard(cardIndex, targetIndex) {
         const cb = this.playCardCallback;
-        this.deselectCard(); // Знімаємо виділення після гри
+        this.deselectCard(); // Zdejmujemy zaznaczenie po zagraniu
         if (cb) cb(cardIndex, targetIndex);
     }
 
@@ -61,14 +61,14 @@ class UIManager {
     }
 
     selectCard(index, needsTarget) {
-        this.deselectCard(); // Скидаємо попередній вибір
+        this.deselectCard(); // Resetujemy poprzedni wybór
         this.selectedCardIndex = index;
         this.selectedCardNeedsTarget = needsTarget;
         
-        // Підсвічуємо саму карту
+        // Podświetlamy samą kartę
         this.handContainer.children[index].classList.add('selected');
 
-        // Підсвічуємо доступні цілі
+        // Podświetlamy dostępne cele
         if (needsTarget) {
             document.querySelectorAll('.enemy-box').forEach(e => e.classList.add('targetable'));
         } else {
@@ -103,7 +103,7 @@ class UIManager {
             box.className = 'entity-container enemy-box';
             box.dataset.index = index; 
 
-            // Клік по ворогу для застосування карти атаки
+            // Kliknięcie we wroga w celu użycia karty ataku
             box.onclick = () => {
                 if (this.selectedCardIndex !== null && this.selectedCardNeedsTarget) {
                     this.triggerPlayCard(this.selectedCardIndex, index);
@@ -126,7 +126,7 @@ class UIManager {
             this.enemiesContainer.appendChild(box);
         });
         
-        // Відновлюємо підсвітку цілей, якщо вороги перемалювалися, а карта все ще обрана
+        // Przywracamy podświetlenie celów, jeśli wrogowie zostali przerysowani, a karta nadal jest wybrana
         if (this.selectedCardIndex !== null && this.selectedCardNeedsTarget) {
             document.querySelectorAll('.enemy-box').forEach(e => e.classList.add('targetable'));
         }
@@ -135,7 +135,7 @@ class UIManager {
     renderHand(hand, playerEnergy, playCardCallback, animateDraw = false) {
         this.handContainer.innerHTML = ''; 
         this.playCardCallback = playCardCallback;
-        this.deselectCard(); // Знімаємо виділення при оновленні руки
+        this.deselectCard(); // Zdejmujemy zaznaczenie przy aktualizacji ręki
 
         hand.forEach((card, index) => {
             const cardEl = document.createElement('div');
@@ -156,9 +156,9 @@ class UIManager {
             if (card.cost > playerEnergy) {
                 cardEl.classList.add('disabled');
             } else {
-                // Об'єднана логіка: Клік та Перетягування
+                // Połączona logika: Kliknięcie i Przeciąganie
                 cardEl.onmousedown = (e) => {
-                    if (e.button !== 0) return; // Тільки ліва кнопка миші
+                    if (e.button !== 0) return; // Tylko lewy przycisk myszy
                     
                     const startX = e.clientX;
                     const startY = e.clientY;
@@ -166,10 +166,10 @@ class UIManager {
                     let shiftX, shiftY;
 
                     const onMouseMove = (event) => {
-                        // Якщо миша зсунулась більше ніж на 5px — починаємо перетягування
+                        // Jeśli mysz przesunęła się o więcej niż 5px — rozpoczynamy przeciąganie
                         if (!isDragging && (Math.abs(event.clientX - startX) > 5 || Math.abs(event.clientY - startY) > 5)) {
                             isDragging = true;
-                            this.deselectCard(); // Скасовуємо вибір, якщо користувач почав тягнути
+                            this.deselectCard(); // Anulujemy wybór, jeśli użytkownik zaczął przeciągać
                             
                             const rect = cardEl.getBoundingClientRect();
                             shiftX = event.clientX - rect.left;
@@ -184,7 +184,7 @@ class UIManager {
                             cardEl.style.left = event.clientX - shiftX + 'px';
                             cardEl.style.top = event.clientY - shiftY + 'px';
                             
-                            // Логіка підсвітки при наведенні (Drag)
+                            // Logika podświetlania przy najechaniu (Drag)
                             cardEl.style.visibility = 'hidden';
                             const elemBelow = document.elementFromPoint(event.clientX, event.clientY);
                             cardEl.style.visibility = 'visible';
@@ -202,7 +202,7 @@ class UIManager {
                         document.removeEventListener('mouseup', onMouseUp);
 
                         if (isDragging) {
-                            // Відпускання після перетягування
+                            // Puszczenie po przeciągnięciu
                             cardEl.style.visibility = 'hidden';
                             const elemBelow = document.elementFromPoint(event.clientX, event.clientY);
                             cardEl.style.visibility = 'visible';
@@ -220,12 +220,12 @@ class UIManager {
                                 cardEl.remove(); 
                                 this.triggerPlayCard(index, targetIndex);
                             } else {
-                                this.triggerPlayCard(index, -2); // Скасування
+                                this.triggerPlayCard(index, -2); // Anulowanie
                             }
                         } else {
-                            // Це був просто клік!
+                            // To było zwykłe kliknięcie!
                             if (this.selectedCardIndex === index) {
-                                this.deselectCard(); // Клік по вже обраній карті знімає виділення
+                                this.deselectCard(); // Kliknięcie w już wybraną kartę zdejmuje zaznaczenie
                             } else {
                                 this.selectCard(index, card.needsTarget);
                             }
@@ -242,9 +242,9 @@ class UIManager {
     }
 
     /**
-     * Грає анімацію на вказаній сутності (трясіння або пульсація)
-     * @param {string|number} target - 'player' або індекс ворога
-     * @param {string} type - 'damage' або 'buff'
+     * Odtwarza animację na wskazanej istocie (potrząsanie lub pulsowanie)
+     * @param {string|number} target - 'player' lub indeks wroga
+     * @param {string} type - 'damage' lub 'buff'
      */
     playEntityAnimation(target, type) {
         let el = null;
@@ -258,9 +258,9 @@ class UIManager {
         if (el) {
             const animClass = type === 'damage' ? 'anim-shake' : 'anim-pulse-buff';
             
-            // Скидаємо анімацію, щоб її можна було запустити повторно
+            // Resetujemy animację, aby można ją było uruchomić ponownie
             el.classList.remove('anim-shake', 'anim-pulse-buff');
-            void el.offsetWidth; // Тригер перемальовки браузером
+            void el.offsetWidth; // Wymuszenie przerysowania przez przeglądarkę
             el.classList.add(animClass);
         }
     }
@@ -293,7 +293,7 @@ class UIManager {
     }
 
     renderPileModal(title, cards) {
-        // ... залишається без змін
+        // ... pozostaje bez zmian
         this.pileTitle.innerText = `${title} (${cards.length})`;
         this.pileGrid.innerHTML = '';
         cards.forEach(card => {
@@ -310,7 +310,7 @@ class UIManager {
     }
 
     log(message) {
-        // ... залишається без змін
+        // ... pozostaje bez zmian
         const p = document.createElement('p');
         p.innerText = message;
         this.logArea.appendChild(p);

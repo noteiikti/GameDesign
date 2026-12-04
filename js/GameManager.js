@@ -9,21 +9,21 @@ class GameManager {
     }
 
     startGame() {
-        this.ui.log("=== БИТВА ПОЧАЛАСЯ ===");
+        this.ui.log("=== BITWA ROZPOCZĘTA ===");
         this.startPlayerTurn();
     }
 
     startPlayerTurn() {
         this.isPlayerTurn = true;
-        this.ui.log(`\n--- ХІД ${this.turn}: ГРАВЕЦЬ ---`);
+        this.ui.log(`\n--- TURA ${this.turn}: GRACZ ---`);
         this.player.startTurn();
         
         this.deckManager.drawCards(5, () => {
-            this.ui.log("🔄 Колода порожня! Відбій перетасовано.");
+            this.ui.log("🔄 Talia jest pusta! Karty odrzucone zostały przetasowane.");
         }); 
         
         this.enemies.forEach(enemy => {
-            if (!enemy.isDead()) enemy.generateIntent();
+            if (!enemy.isDead()) enemy.generateIntent(this.player, this.enemies);
         });
         
         this.updateUI(true); 
@@ -39,7 +39,7 @@ class GameManager {
         const card = this.deckManager.hand[cardIndex];
         
         if (!this.player.canPlayCard(card.cost)) {
-            this.ui.log(`Недостатньо енергії для "${card.name}"!`);
+            this.ui.log(`Za mało energii na "${card.name}"!`);
             this.updateUI(false);
             return;
         }
@@ -47,18 +47,18 @@ class GameManager {
         let target = null;
         if (card.needsTarget) {
             if (targetEnemyIndex === null || targetEnemyIndex < 0 || this.enemies[targetEnemyIndex].isDead()) {
-                this.ui.log(`Карта "${card.name}" потребує цілі! Виберіть ворога.`);
+                this.ui.log(`Karta "${card.name}" wymaga celu! Wybierz wroga.`);
                 this.updateUI(false);
                 return;
             }
             target = this.enemies[targetEnemyIndex];
         }
 
-        // Застосування логіки карти
+        // Zastosowanie logiki karty
         const result = this.deckManager.playCardFromHand(cardIndex, this.player, target);
         this.ui.log(result.message); 
 
-        // ВИКЛИК ВІЗУАЛЬНИХ АНІМАЦІЙ
+        // WYWOŁANIE ANIMACJI WIZUALNYCH
         if (card.type === 'attack') {
             this.ui.playEntityAnimation(targetEnemyIndex, 'damage');
         } else if (card.type === 'skill') {
@@ -76,7 +76,7 @@ class GameManager {
     endPlayerTurn() {
         if (!this.isPlayerTurn) return;
         this.isPlayerTurn = false;
-        this.ui.log("Гравець завершує хід...");
+        this.ui.log("Gracz kończy turę...");
         
         const allIndices = this.deckManager.hand.map((_, i) => i);
         this.deckManager.discardHand(); 
@@ -89,13 +89,13 @@ class GameManager {
     }
 
     async startEnemyTurn() {
-        this.ui.log(`\n--- ХІД ${this.turn}: ВОРОГИ ---`);
+        this.ui.log(`\n--- TURA ${this.turn}: WROGOWIE ---`);
         
         for (let enemy of this.enemies) {
             if (!enemy.isDead()) {
                 enemy.startTurn();
                 
-                // Якщо ворог б'є — трусимо гравця
+                // Jeśli wróg uderza — potrząsamy graczem
                 if (enemy.intent && enemy.intent.type === 'attack') {
                     this.ui.playEntityAnimation('player', 'damage');
                 } else if (enemy.intent && enemy.intent.type === 'defend') {
@@ -105,7 +105,7 @@ class GameManager {
                 enemy.executeIntent(this.player, this.ui);
                 this.updateUI(false);
                 
-                await new Promise(r => setTimeout(r, 600)); // Затримка між ходами різних ворогів
+                await new Promise(r => setTimeout(r, 600)); // Opóźnienie między turami różnych wrogów
             }
         }
 
@@ -120,11 +120,11 @@ class GameManager {
         
         if (allEnemiesDead) {
             this.isPlayerTurn = false;
-            this.ui.showGameOver("🏆 ПЕРЕМОГА!");
+            this.ui.showGameOver("🏆 ZWYCIĘSTWO!");
             return true;
         } else if (this.player.isDead()) {
             this.isPlayerTurn = false;
-            this.ui.showGameOver("💀 ПОРАЗКА...");
+            this.ui.showGameOver("💀 PORAŻKA...");
             return true;
         }
         return false;
