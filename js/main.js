@@ -1,8 +1,8 @@
 const hero = new Player("Kot-Rycerz", 50, 4);
 
 const enemies = [
-    new Enemy("Piekielny Odkurzacz", 50),
-    new Enemy("Przeklęta Miotła", 35)
+    new Enemy("Piekielny Odkurzacz", 50, "odkurzacz"),
+    new Enemy("Przeklęta Miotła", 35, "miotla")
 ];
 
 // Konfiguracja startowej talii gracza
@@ -31,10 +31,13 @@ document.getElementById('restart-btn').addEventListener('click', () => {
     location.reload(); 
 });
 document.getElementById('draw-pile').addEventListener('click', () => {
-    ui.renderPileModal('Pozostałe w talii', deckManager.drawPile);
+    ui.openPileModal('draw', deckManager);
 });
 document.getElementById('discard-pile').addEventListener('click', () => {
-    ui.renderPileModal('Karty odrzucone', deckManager.discardPile);
+    ui.openPileModal('discard', deckManager);
+});
+document.getElementById('toggle-ai-btn').addEventListener('click', () => {
+    ui.openAITreeModal(enemies);
 });
 
 game.startGame();

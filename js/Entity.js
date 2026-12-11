@@ -129,56 +129,83 @@ class Player extends Entity {
 }
 
 /**
- * Klasa wroga (Bossa / Potwora) z obsługą drzewa decyzyjnego.
+ * Klasa wroga (Bossa / Potwora) z obsługą dynamicznego drzewa decyzyjnego.
  * @extends Entity
  */
 class Enemy extends Entity {
     /**
      * @param {string} name - Nazwa wroga.
      * @param {number} maxHp - Maksymalne zdrowie.
-     * @param {DecisionNode | ActionNode} [aiTree] - Drzewo decyzyjne dla SI.
+     * @param {string | DynamicEnemyAI | DecisionNode | ActionNode} [aiProfileOrTree] - Profil SI ('odkurzacz' | 'miotla') lub obiekt drzewa.
      */
-    constructor(name, maxHp, aiTree = createDefaultEnemyAI()) {
+    constructor(name, maxHp, aiProfileOrTree = 'domyslny') {
         super(name, maxHp);
         /** @type {Intent | null} */
         this.intent = null;
         /** @type {string | null} Typ akcji z poprzedniej tury */
         this.lastIntentType = null;
-        /** @type {DecisionNode | ActionNode} */
-        this.aiTree = aiTree;
+
+        if (typeof aiProfileOrTree === 'string') {
+            this.aiProfile = aiProfileOrTree;
+            this.aiTree = createDefaultEnemyAI(aiProfileOrTree);
+        } else {
+            this.aiProfile = (aiProfileOrTree && aiProfileOrTree.profile) ? aiProfileOrTree.profile : 'domyslny';
+            this.aiTree = aiProfileOrTree || createDefaultEnemyAI('domyslny');
+        }
     }
 
     /**
-     * Generuje zamiar za pomocą drzewa decyzyjnego.
+     * Generuje zamiar za pomocą aktualnego drzewa decyzyjnego.
      * @param {Player} player - Obiekt gracza.
      * @param {Enemy[]} allies - Wszyscy wrogowie na polu bitwy.
+     * @param {Object} [battleTracker] - Statystyki stylu gry gracza.
      */
-    generateIntent(player, allies = []) {
+    generateIntent(player, allies = [], battleTracker = {}) {
         const context = {
             enemy: this,
             player: player,
-            allies: allies
+            allies: allies,
+            battleTracker: battleTracker
         };
         this.intent = this.aiTree.evaluate(context);
+    }
+
+    /**
+     * Przekazuje zdarzenie z walki do kontrolera SI w celu ewentualnej przebudowy drzewa.
+     * @param {string} eventType - Typ zdarzenia.
+     * @param {Object} [details] - Szczegóły zdarzenia.
+     * @returns {{ rebuilt: boolean, reason: string, rootAttr: string, rootEntropy: number }}
+     */
+    notifyBattleEvent(eventType, details = {}) {
+        if (this.aiTree && typeof this.aiTree.handleBattleEvent === 'function') {
+            return this.aiTree.handleBattleEvent(eventType, details);
+        }
+        return { rebuilt: false, reason: '', rootAttr: '-', rootEntropy: 0 };
     }
 
     /**
      * Wykonuje wygenerowany zamiar w swojej turze.
      * @param {Player} target - Gracz.
      * @param {UIManager} ui - Interfejs do logowania zdarzeń.
+     * @returns {Object | null} Raport z wykonanej akcji.
      */
     executeIntent(target, ui) {
-        if (!this.intent) return;
+        if (!this.intent) return null;
+
+        let actionReport = null;
 
         if (this.intent.type === 'attack') {
             const report = target.takeDamage(this.intent.value);
             ui.log(`${this.name} atakuje! Obrażenia: ${report.hpDamage} | Blok: ${report.blocked}.`);
+            actionReport = { type: 'attack', hpDamage: report.hpDamage, blocked: report.blocked };
         } else if (this.intent.type === 'defend') {
             this.addBlock(this.intent.value);
             ui.log(`${this.name} broni się. Otrzymano pancerz: ${this.intent.value}.`);
+            actionReport = { type: 'defend', blockAdded: this.intent.value };
         }
 
         this.lastIntentType = this.intent.type;
         this.intent = null;
+        return actionReport;
     }
 }

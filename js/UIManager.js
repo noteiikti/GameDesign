@@ -20,6 +20,21 @@ class UIManager {
         this.pileModal = document.getElementById('pile-modal');
         this.pileTitle = document.getElementById('pile-modal-title');
         this.pileGrid = document.getElementById('pile-grid');
+        this.pileTabDraw = document.getElementById('pile-tab-draw');
+        this.pileTabDiscard = document.getElementById('pile-tab-discard');
+        this.activePileType = null; // 'draw' | 'discard' | null
+        this.currentDeckManager = null;
+
+        // Elementy modala dynamicznego drzewa decyzyjnego SI
+        this.aiTreeModal = document.getElementById('ai-tree-modal');
+        this.aiEnemyTabs = document.getElementById('ai-enemy-tabs');
+        this.aiSummaryBar = document.getElementById('ai-summary-bar');
+        this.aiEntropyStrip = document.getElementById('ai-entropy-strip');
+        this.aiTreeDiagram = document.getElementById('ai-tree-diagram');
+        this.aiRulesTableContainer = document.getElementById('ai-rules-table-container');
+        this.toggleAiBtn = document.getElementById('toggle-ai-btn');
+        this.aiRebuildBadge = document.getElementById('ai-rebuild-badge');
+        this.selectedAiEnemyIndex = 0;
 
         // Stan dla mechaniki kliknięć
         this.selectedCardIndex = null;
@@ -44,8 +59,42 @@ class UIManager {
             this.logPanel.classList.toggle('hidden');
         });
         document.getElementById('close-pile-btn').addEventListener('click', () => {
-            this.pileModal.classList.add('hidden');
+            this.closePileModal();
         });
+        if (this.pileModal) {
+            this.pileModal.addEventListener('click', (e) => {
+                if (e.target === this.pileModal) {
+                    this.closePileModal();
+                }
+            });
+        }
+        if (this.pileTabDraw) {
+            this.pileTabDraw.addEventListener('click', () => {
+                if (this.currentDeckManager) {
+                    this.openPileModal('draw', this.currentDeckManager);
+                }
+            });
+        }
+        if (this.pileTabDiscard) {
+            this.pileTabDiscard.addEventListener('click', () => {
+                if (this.currentDeckManager) {
+                    this.openPileModal('discard', this.currentDeckManager);
+                }
+            });
+        }
+        const closeAiBtn = document.getElementById('close-ai-btn');
+        if (closeAiBtn) {
+            closeAiBtn.addEventListener('click', () => {
+                this.aiTreeModal.classList.add('hidden');
+            });
+        }
+        if (this.aiTreeModal) {
+            this.aiTreeModal.addEventListener('click', (e) => {
+                if (e.target === this.aiTreeModal) {
+                    this.aiTreeModal.classList.add('hidden');
+                }
+            });
+        }
     }
 
     triggerPlayCard(cardIndex, targetIndex) {
@@ -77,6 +126,7 @@ class UIManager {
     }
 
     updateStats(player, enemies, deckManager) {
+        this.currentDeckManager = deckManager;
         this.playerHpEl.innerText = `${player.currentHp}/${player.maxHp}`;
         this.playerHpFill.style.width = `${(player.currentHp / player.maxHp) * 100}%`;
         this.playerEnergyEl.innerText = `${player.currentEnergy}/${player.maxEnergy}`;
@@ -92,6 +142,9 @@ class UIManager {
 
         this.drawCountEl.innerText = deckManager.drawPile.length;
         this.discardCountEl.innerText = deckManager.discardPile.length;
+
+        // Dynamiczna aktualizacja otwartego okna podglądu kart (talia / odrzucone)
+        this.refreshPileModalIfOpen(deckManager);
     }
 
     renderEnemies(enemies) {
@@ -116,10 +169,12 @@ class UIManager {
             box.innerHTML = `
                 ${intentHtml}
                 <div class="entity-sprite">👿</div>
-                ${blockHtml}
-                <div class="hp-bar-container">
-                    <div class="hp-bar-fill" style="width: ${(enemy.currentHp / enemy.maxHp) * 100}%;"></div>
-                    <span class="hp-text">${enemy.currentHp}/${enemy.maxHp}</span>
+                <div class="hp-bar-row">
+                    <div class="hp-bar-container">
+                        <div class="hp-bar-fill" style="width: ${(enemy.currentHp / enemy.maxHp) * 100}%;"></div>
+                        <span class="hp-text">${enemy.currentHp}/${enemy.maxHp}</span>
+                    </div>
+                    ${blockHtml}
                 </div>
                 <div style="font-weight: bold; margin-top: 10px;">${enemy.name}</div>
             `;
@@ -292,20 +347,85 @@ class UIManager {
         }
     }
 
+    /**
+     * Otwiera dynamiczne okno podglądu wybranego stosu kart ('draw' lub 'discard').
+     * @param {'draw'|'discard'} pileType
+     * @param {DeckManager} deckManager
+     */
+    openPileModal(pileType, deckManager) {
+        if (!deckManager) return;
+        this.activePileType = pileType;
+        this.currentDeckManager = deckManager;
+        this.refreshPileModal(deckManager);
+        this.pileModal.classList.remove('hidden');
+    }
+
+    /**
+     * Zamyka okno podglądu stosów kart.
+     */
+    closePileModal() {
+        this.activePileType = null;
+        if (this.pileModal) {
+            this.pileModal.classList.add('hidden');
+        }
+    }
+
+    /**
+     * Odświeża zawartość otwartego modala kart, gdy zawartość talii lub stosu odrzuconych ulega zmianie.
+     * @param {DeckManager} [deckManager]
+     */
+    refreshPileModalIfOpen(deckManager = this.currentDeckManager) {
+        if (!this.pileModal || this.pileModal.classList.contains('hidden')) return;
+        if (!deckManager || !this.activePileType) return;
+        this.refreshPileModal(deckManager);
+    }
+
+    /**
+     * Przerysowuje aktualnie wybrany stos kart oraz liczniki na zakładkach.
+     * @param {DeckManager} deckManager
+     */
+    refreshPileModal(deckManager) {
+        const isDraw = this.activePileType === 'draw';
+        const title = isDraw ? 'Pozostałe w talii' : 'Karty odrzucone';
+        const cards = isDraw ? deckManager.drawPile : deckManager.discardPile;
+
+        if (this.pileTabDraw) {
+            this.pileTabDraw.innerText = `📚 Pozostałe w talii (${deckManager.drawPile.length})`;
+            this.pileTabDraw.classList.toggle('active', isDraw);
+        }
+        if (this.pileTabDiscard) {
+            this.pileTabDiscard.innerText = `🗑️ Karty odrzucone (${deckManager.discardPile.length})`;
+            this.pileTabDiscard.classList.toggle('active', !isDraw);
+        }
+
+        this.renderPileModal(title, cards);
+    }
+
     renderPileModal(title, cards) {
-        // ... pozostaje bez zmian
+        if (!this.activePileType) {
+            if (title === 'Pozostałe w talii') this.activePileType = 'draw';
+            else if (title === 'Karty odrzucone') this.activePileType = 'discard';
+        }
         this.pileTitle.innerText = `${title} (${cards.length})`;
         this.pileGrid.innerHTML = '';
-        cards.forEach(card => {
-            const cardEl = document.createElement('div');
-            cardEl.className = 'card';
-            cardEl.innerHTML = `
-                <div class="card-cost">${card.cost}</div>
-                <div class="card-title">${card.name}</div>
-                <div class="card-desc">${card.description}</div>
-            `;
-            this.pileGrid.appendChild(cardEl);
-        });
+
+        if (cards.length === 0) {
+            const emptyMsg = document.createElement('div');
+            emptyMsg.className = 'pile-empty-msg';
+            emptyMsg.innerText = 'Brak kart w tym stosie.';
+            this.pileGrid.appendChild(emptyMsg);
+        } else {
+            cards.forEach(card => {
+                const cardEl = document.createElement('div');
+                cardEl.className = 'card';
+                cardEl.innerHTML = `
+                    <div class="card-cost">${card.cost}</div>
+                    <div class="card-title">${card.name}</div>
+                    <div class="card-desc">${card.description}</div>
+                `;
+                this.pileGrid.appendChild(cardEl);
+            });
+        }
         this.pileModal.classList.remove('hidden');
     }
 
@@ -320,5 +440,194 @@ class UIManager {
     showGameOver(message) {
         this.gameOverTitle.innerText = message;
         this.gameOverScreen.classList.remove('hidden');
+    }
+
+    /**
+     * Aktualizuje licznik przebudów drzewa SI na przycisku w górnym rogu ekranu.
+     * @param {Enemy[]} enemies
+     */
+    updateAITreeBadge(enemies) {
+        if (!this.aiRebuildBadge || !enemies) return;
+        const totalRebuilds = enemies.reduce((sum, e) => {
+            const count = (e.aiTree && typeof e.aiTree.rebuildCount === 'number') ? e.aiTree.rebuildCount : 0;
+            return sum + count;
+        }, 0);
+        this.aiRebuildBadge.innerText = totalRebuilds;
+    }
+
+    /**
+     * Animuje przycisk drzewa SI i odświeża widok modala po dynamicznej przebudowie drzewa.
+     * @param {Enemy[]} enemies
+     */
+    notifyAITreeRebuilt(enemies) {
+        this.updateAITreeBadge(enemies);
+        if (this.toggleAiBtn) {
+            this.toggleAiBtn.classList.remove('anim-ai-rebuild');
+            void this.toggleAiBtn.offsetWidth;
+            this.toggleAiBtn.classList.add('anim-ai-rebuild');
+        }
+        this.refreshAITreeModalIfOpen(enemies);
+    }
+
+    /**
+     * Otwiera okno podglądu dynamicznego drzewa decyzyjnego SI.
+     * @param {Enemy[]} enemies
+     */
+    openAITreeModal(enemies) {
+        if (!this.aiTreeModal || !enemies || enemies.length === 0) return;
+        if (enemies[this.selectedAiEnemyIndex] && enemies[this.selectedAiEnemyIndex].isDead()) {
+            const aliveIdx = enemies.findIndex(e => !e.isDead());
+            if (aliveIdx >= 0) this.selectedAiEnemyIndex = aliveIdx;
+        }
+        this.renderAITreeModal(enemies);
+        this.aiTreeModal.classList.remove('hidden');
+    }
+
+    /**
+     * Odświeża zawartość okna drzewa SI, jeśli jest ono aktualnie otwarte.
+     * @param {Enemy[]} enemies
+     */
+    refreshAITreeModalIfOpen(enemies) {
+        if (this.aiTreeModal && !this.aiTreeModal.classList.contains('hidden')) {
+            this.renderAITreeModal(enemies);
+        }
+    }
+
+    /**
+     * Renderuje zakładki wrogów, wartości entropii E_t(P), graf drzewa oraz tabelę bazy reguł P.
+     * @param {Enemy[]} enemies
+     */
+    renderAITreeModal(enemies) {
+        this.aiEnemyTabs.innerHTML = '';
+        enemies.forEach((enemy, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'ai-tab-btn' + (idx === this.selectedAiEnemyIndex ? ' active' : '') + (enemy.isDead() ? ' dead' : '');
+            const rebuilds = enemy.aiTree && typeof enemy.aiTree.rebuildCount === 'number' ? enemy.aiTree.rebuildCount : 0;
+            const statusText = enemy.isDead() ? '💀 Pokonany' : `${enemy.currentHp}/${enemy.maxHp} HP`;
+            btn.innerText = `${enemy.name} (${statusText}) • Przebudowy: ${rebuilds}`;
+            btn.onclick = () => {
+                this.selectedAiEnemyIndex = idx;
+                this.renderAITreeModal(enemies);
+            };
+            this.aiEnemyTabs.appendChild(btn);
+        });
+
+        const enemy = enemies[this.selectedAiEnemyIndex];
+        if (!enemy || !enemy.aiTree || !enemy.aiTree.root) return;
+
+        const ai = enemy.aiTree;
+        const stats = ai.getTreeStats();
+        const activeIds = new Set(ai.lastEvaluatedNodeIds || []);
+        const currentIntentText = enemy.intent ? enemy.intent.text : 'Brak (po ruchu)';
+
+        this.aiSummaryBar.innerHTML = `
+            <div class="ai-stat-pill">Baza reguł |P|: <strong>${ai.ruleBase.length}</strong></div>
+            <div class="ai-stat-pill">Przebudowy drzewa: <strong>${ai.rebuildCount}</strong></div>
+            <div class="ai-stat-pill">Węzły / Liście: <strong>${stats.decisionNodes} / ${stats.leaves}</strong></div>
+            <div class="ai-stat-pill">Aktualny zamiar: <strong>${currentIntentText}</strong></div>
+            <div class="ai-stat-pill">Ostatnie zdarzenie: <strong>${ai.lastEventDescription}</strong></div>
+        `;
+
+        // Pasek entropii atrybutów E_t(P) w korzeniu
+        const rootAttr = ai.getRootAttribute();
+        this.aiEntropyStrip.innerHTML = AI_ATTRIBUTES.map(attr => {
+            const val = typeof ai.rootEntropies[attr] === 'number' ? ai.rootEntropies[attr].toFixed(3) : '-';
+            const isMin = attr === rootAttr;
+            const label = AI_ATTRIBUTE_LABELS[attr] || attr;
+            const currentVal = ai.lastDiscreteState ? (AI_VALUE_LABELS[ai.lastDiscreteState[attr]] || ai.lastDiscreteState[attr]) : '-';
+            return `
+                <div class="ai-entropy-card ${isMin ? 'min-entropy' : ''}">
+                    <div><strong>${label}</strong> ${isMin ? '⭐ (Korzeń)' : ''}</div>
+                    <div class="entropy-val">E(P) = ${val}</div>
+                    <div style="font-size:11px; color:#aaa; margin-top:3px;">Stan w walce: ${currentVal}</div>
+                </div>
+            `;
+        }).join('');
+
+        // Wizualny schemat drzewa decyzyjnego
+        this.aiTreeDiagram.innerHTML = this.buildTreeDiagramHtml(ai.root, null, activeIds);
+
+        // Tabela bazy reguł P
+        const rowsHtml = ai.ruleBase.map(rule => {
+            const rowClass = rule.nowa ? 'rule-new' : (rule.zmodyfikowana ? 'rule-modified' : '');
+            const badge = rule.nowa
+                ? '<span class="rule-badge new">NOWA</span>'
+                : (rule.zmodyfikowana ? '<span class="rule-badge mod">ZMIANA</span>' : '');
+            return `
+                <tr class="${rowClass}">
+                    <td>${rule.nr}.</td>
+                    <td>${AI_VALUE_LABELS[rule.zagrozenieGracza] || rule.zagrozenieGracza}</td>
+                    <td>${AI_VALUE_LABELS[rule.stanZdrowiaWroga] || rule.stanZdrowiaWroga}</td>
+                    <td>${AI_VALUE_LABELS[rule.poprzedniaAkcja] || rule.poprzedniaAkcja}</td>
+                    <td>${AI_VALUE_LABELS[rule.stylGracza] || rule.stylGracza}</td>
+                    <td><strong>${AI_CATEGORY_LABELS[rule.kategoria] || rule.kategoria}</strong></td>
+                    <td>${badge}${rule.zrodlo || 'Bazowa'}</td>
+                </tr>
+            `;
+        }).join('');
+
+        this.aiRulesTableContainer.innerHTML = `
+            <table class="ai-rules-table">
+                <thead>
+                    <tr>
+                        <th>Nr</th>
+                        <th>${AI_ATTRIBUTE_LABELS.zagrozenieGracza}</th>
+                        <th>${AI_ATTRIBUTE_LABELS.stanZdrowiaWroga}</th>
+                        <th>${AI_ATTRIBUTE_LABELS.poprzedniaAkcja}</th>
+                        <th>${AI_ATTRIBUTE_LABELS.stylGracza}</th>
+                        <th>Kategoria (Decyzja)</th>
+                        <th>Źródło reguły</th>
+                    </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+            </table>
+        `;
+    }
+
+    /**
+     * Rekurencyjnie buduje kod HTML dla węzła drzewa decyzyjnego i jego poddrzew.
+     * @param {DecisionNode | ActionNode} node
+     * @param {string | null} incomingEdgeValue
+     * @param {Set<string>} activeIds
+     * @returns {string}
+     */
+    buildTreeDiagramHtml(node, incomingEdgeValue, activeIds) {
+        if (!node) return '';
+        const isActive = activeIds.has(node.nodeId);
+        const edgeHtml = incomingEdgeValue !== null
+            ? `<div class="dt-edge-label ${isActive ? 'active-path' : ''}">${AI_VALUE_LABELS[incomingEdgeValue] || incomingEdgeValue}</div>`
+            : '';
+
+        if (node.isLeaf) {
+            const catLabel = AI_CATEGORY_LABELS[node.category] || node.category;
+            const rulesList = node.ruleIds && node.ruleIds.length > 0 ? `{${node.ruleIds.join(', ')}}` : '';
+            return `
+                <div class="dt-subtree">
+                    ${edgeHtml}
+                    <div class="dt-node dt-leaf ${isActive ? 'active-path' : ''}">
+                        <div class="dt-node-title">${catLabel}</div>
+                        <div class="dt-node-meta">Reguły: ${rulesList}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        const attrLabel = AI_ATTRIBUTE_LABELS[node.attribute] || node.attribute;
+        const childrenHtml = Object.entries(node.branches)
+            .map(([branchVal, childNode]) => this.buildTreeDiagramHtml(childNode, branchVal, activeIds))
+            .join('');
+
+        return `
+            <div class="dt-subtree">
+                ${edgeHtml}
+                <div class="dt-node ${isActive ? 'active-path' : ''}">
+                    <div class="dt-node-title">${attrLabel}</div>
+                    <div class="dt-node-meta">E = ${node.entropy.toFixed(3)}</div>
+                </div>
+                <div class="dt-children">
+                    ${childrenHtml}
+                </div>
+            </div>
+        `;
     }
 }

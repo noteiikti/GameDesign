@@ -34,7 +34,7 @@ body {
 
 #enemies-container {
     display: flex;
-    gap: 5vw;
+    gap: max(90px, 6.5vw);
 }
 
 .entity-container {
@@ -48,6 +48,13 @@ body {
     font-size: 80px;
     margin-bottom: 10px;
     text-shadow: 0 5px 15px rgba(0,0,0,0.8);
+}
+
+.hp-bar-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .hp-bar-container {
@@ -80,23 +87,30 @@ body {
 
 .block-indicator {
     position: absolute;
-    bottom: 25px;
-    right: -20px;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
     background: #4477aa;
-    padding: 5px 10px;
-    border-radius: 15px;
+    padding: 3px 10px;
+    border-radius: 14px;
+    font-size: 14px;
     font-weight: bold;
     border: 2px solid #fff;
+    white-space: nowrap;
+    z-index: 5;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
 .intent-indicator {
     position: absolute;
-    top: -40px;
+    top: -45px;
     font-size: 20px;
     font-weight: bold;
     background: rgba(0,0,0,0.6);
     padding: 5px 10px;
     border-radius: 10px;
+    white-space: nowrap;
+    z-index: 5;
 }
 
 /* --- DOLNE UI --- */
@@ -349,10 +363,40 @@ body {
     justify-content: space-between;
     align-items: center;
     border-bottom: 2px solid #5a5a6a;
-    padding-bottom: 10px;
-    margin-bottom: 20px;
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    gap: 16px;
+}
+#pile-modal-header-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
 }
 #pile-modal-header h2 { margin: 0; }
+#pile-tabs {
+    display: flex;
+    gap: 8px;
+}
+.pile-tab-btn {
+    padding: 6px 14px;
+    background: #353545;
+    color: #ccc;
+    border: 2px solid #525268;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 13px;
+    transition: background 0.15s, border-color 0.15s;
+}
+.pile-tab-btn:hover {
+    background: #424257;
+}
+.pile-tab-btn.active {
+    background: #385072;
+    color: #fff;
+    border-color: #66b2ff;
+}
 #close-pile-btn {
     background: #aa3333; color: white; border: none;
     padding: 10px 20px; font-size: 20px; border-radius: 5px; cursor: pointer;
@@ -362,11 +406,20 @@ body {
 #pile-grid {
     display: flex;
     flex-wrap: wrap;
-    gap: 15px;
+    gap: 30px 28px;
+    padding: 22px 24px;
     overflow-y: auto;
     justify-content: center;
     align-content: flex-start;
     flex-grow: 1;
+    box-sizing: border-box;
+}
+.pile-empty-msg {
+    color: #9aa0b8;
+    font-size: 18px;
+    margin-top: 40px;
+    text-align: center;
+    width: 100%;
 }
 #pile-grid .card {
     margin: 0; /* Usuwamy nakładanie się kart w siatce */
@@ -427,3 +480,271 @@ body {
 .anim-pulse-buff { 
     animation: pulse-buff 0.4s ease-in-out; 
 }
+
+/* =========================================
+   Podgląd dynamicznego drzewa decyzyjnego SI
+========================================= */
+#toggle-ai-btn {
+    position: absolute;
+    top: 20px;
+    left: 170px;
+    padding: 10px 16px;
+    background: #2b3a2e;
+    color: #e6ffe8;
+    border: 2px solid #4e7a56;
+    border-radius: 8px;
+    cursor: pointer;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: bold;
+    transition: background 0.2s, transform 0.2s;
+}
+#toggle-ai-btn:hover {
+    background: #374d3b;
+}
+#ai-rebuild-badge {
+    background: #55aa66;
+    color: #fff;
+    font-size: 12px;
+    padding: 2px 7px;
+    border-radius: 10px;
+}
+
+@keyframes aiRebuildFlash {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(85, 255, 120, 0); }
+    50% { transform: scale(1.12); box-shadow: 0 0 18px rgba(85, 255, 120, 0.9); border-color: #77ff99; }
+}
+.anim-ai-rebuild {
+    animation: aiRebuildFlash 0.6s ease-in-out;
+}
+
+#ai-tree-modal {
+    position: absolute;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(0, 0, 0, 0.88);
+    z-index: 250;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+#ai-tree-modal.hidden { display: none; }
+
+#ai-tree-modal-content {
+    width: 90vw;
+    height: 88vh;
+    background: #1d1e28;
+    border: 3px solid #4e7a56;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 22px;
+    box-sizing: border-box;
+}
+
+#ai-tree-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #3a3d4d;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+}
+#ai-tree-modal-header h2 { margin: 0; font-size: 22px; }
+#close-ai-btn {
+    background: #aa3333; color: white; border: none;
+    padding: 8px 18px; font-size: 18px; border-radius: 6px; cursor: pointer;
+}
+#close-ai-btn:hover { background: #cc4444; }
+
+#ai-enemy-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.ai-tab-btn {
+    padding: 8px 16px;
+    background: #2c2e3d;
+    color: #ccc;
+    border: 2px solid #44475a;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+.ai-tab-btn.active {
+    background: #2f4a36;
+    color: #fff;
+    border-color: #66cc77;
+}
+.ai-tab-btn.dead {
+    opacity: 0.55;
+}
+
+#ai-tree-body {
+    overflow-y: auto;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-right: 6px;
+}
+
+#ai-summary-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #262836;
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #3d4054;
+    font-size: 13px;
+}
+.ai-stat-pill {
+    background: #191a23;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #383b4e;
+}
+.ai-stat-pill strong { color: #88ee99; }
+
+#ai-entropy-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.ai-entropy-card {
+    flex: 1;
+    min-width: 170px;
+    background: #252735;
+    border: 1px solid #414458;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+}
+.ai-entropy-card.min-entropy {
+    border: 2px solid #ffcc44;
+    background: #2f2c22;
+}
+.ai-entropy-card .entropy-val {
+    font-size: 18px;
+    font-weight: bold;
+    color: #77ccff;
+    margin-top: 4px;
+}
+.ai-entropy-card.min-entropy .entropy-val {
+    color: #ffcc44;
+}
+
+#ai-tree-diagram-wrapper, #ai-rules-wrapper {
+    background: #161720;
+    border: 1px solid #343748;
+    border-radius: 10px;
+    padding: 12px;
+}
+#ai-tree-diagram-wrapper h3, #ai-rules-wrapper h3 {
+    margin: 0 0 12px 0;
+    font-size: 15px;
+    color: #b8c0dd;
+}
+
+#ai-tree-diagram {
+    overflow-x: auto;
+    padding: 10px 4px;
+    display: flex;
+    justify-content: center;
+}
+
+/* Hierarchiczne drzewo CSS */
+.dt-subtree {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 0 6px;
+}
+.dt-edge-label {
+    font-size: 11px;
+    background: #2b2e40;
+    color: #ffd580;
+    padding: 2px 8px;
+    border-radius: 10px;
+    border: 1px solid #52587a;
+    margin-bottom: 6px;
+    white-space: nowrap;
+}
+.dt-edge-label.active-path {
+    background: #2d4f35;
+    color: #99ffaa;
+    border-color: #66ee88;
+    font-weight: bold;
+}
+.dt-node {
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: #28334a;
+    border: 2px solid #5588cc;
+    text-align: center;
+    font-size: 12px;
+    min-width: 110px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.4);
+}
+.dt-node.dt-leaf {
+    border-radius: 6px;
+    background: #2b2638;
+    border-color: #9977cc;
+}
+.dt-node.active-path {
+    border-color: #66ff88;
+    box-shadow: 0 0 14px rgba(102, 255, 136, 0.5);
+    background: #223b2a;
+}
+.dt-node-title {
+    font-weight: bold;
+    color: #fff;
+}
+.dt-node-meta {
+    font-size: 10px;
+    color: #aab4cc;
+    margin-top: 3px;
+}
+.dt-children {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 2px solid #444a66;
+    gap: 8px;
+}
+
+/* Tabela bazy reguł P */
+.ai-rules-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+.ai-rules-table th, .ai-rules-table td {
+    border: 1px solid #323546;
+    padding: 6px 8px;
+    text-align: left;
+}
+.ai-rules-table th {
+    background: #252838;
+    color: #cfd6f0;
+}
+.ai-rules-table tr.rule-new {
+    background: rgba(70, 160, 95, 0.18);
+}
+.ai-rules-table tr.rule-modified {
+    background: rgba(210, 160, 50, 0.18);
+}
+.rule-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: bold;
+    margin-right: 4px;
+}
+.rule-badge.new { background: #2e7d47; color: #fff; }
+.rule-badge.mod { background: #9c6f19; color: #fff; }
